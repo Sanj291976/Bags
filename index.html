@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPSS Tracker — Bokul | Rohmoria | DWCCS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Tahoma,sans-serif;background:#e9eef5;padding:14px;color:#2d3748}
+  .app{max-width:1150px;margin:0 auto;background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.14);overflow:hidden}
+  .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;background:#0f2740}
+  .tab{padding:9px 18px;border-radius:8px;background:rgba(255,255,255,.12);color:#cfe0f5;font-weight:700;cursor:pointer;font-size:.9rem;border:1px solid rgba(255,255,255,.15)}
+  .tab.on{background:#fff;color:#0f2740;border-color:#fff}
+  .global{margin-left:auto;display:flex;gap:12px;align-items:center;color:#cfe0f5;font-size:.82rem;flex-wrap:wrap}
+  .global input{padding:5px 8px;border:none;border-radius:5px;font-size:.85rem}
+  .titlebar{background:linear-gradient(135deg,#1e3a5f,#2c5282);color:#fff;padding:20px 26px}
+  .titlebar h1{font-size:1.75rem;letter-spacing:1px}
+  .titlebar p{font-size:.92rem;opacity:.92;margin-top:5px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 26px;background:#f7fafc;border-bottom:1px solid #e2e8f0;align-items:center}
+  .toolbar button,.toolbar select{padding:7px 13px;border:1px solid #cbd5e0;background:#fff;border-radius:6px;cursor:pointer;font-size:.83rem;font-weight:600;color:#1e3a5f}
+  .toolbar button:hover{background:#edf2f7}
+  .toolbar .pri{background:#2c5282;color:#fff;border-color:#2c5282}
+  .toolbar .pri:hover{background:#1e3a5f}
+  .toolbar .ok{background:#1f7a4d;color:#fff;border-color:#1f7a4d}
+  .toolbar .ok:hover{background:#16603c}
+  .toolbar input{padding:6px 8px;border:1px solid #cbd5e0;border-radius:5px;width:80px}
+  .sep{width:1px;height:22px;background:#cbd5e0;margin:0 4px}
+  .tablewrap{padding:16px 26px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  thead th{background:#1e3a5f;color:#fff;padding:10px 6px;border:1px solid #16304f;font-size:.86rem}
+  thead th.dal{background:#fde8d0;color:#7c2d12;border-color:#f0cfa8}
+  thead th.sugar{background:#d4edda;color:#155724;border-color:#b7dfc0}
+  thead th.salt{background:#e2e3f7;color:#3b3a86;border-color:#c9cbee}
+  tbody td{padding:6px;border:1px solid #e2e8f0;text-align:center}
+  tbody tr:nth-child(even){background:#f8fafc}
+  tbody tr:hover{background:#eef4fb}
+  .sl{font-weight:700;color:#1e3a5f;width:38px}
+  td.name{text-align:left;padding-left:9px!important;min-width:210px}
+  .name-in{width:100%;border:none;background:transparent;font-size:.9rem;font-family:inherit;color:#2d3748;padding:4px 2px}
+  .name-in:focus{outline:none;background:#fffbe6}
+  .kg{width:66px;padding:5px 4px;border:1px solid #cbd5e0;border-radius:4px;text-align:center;font-size:.9rem}
+  .kg:focus{outline:none;border-color:#2c5282;box-shadow:0 0 0 2px rgba(44,82,130,.18)}
+  .auto{font-weight:700;color:#1e3a5f;background:#f1f5f9}
+  .auto.bags{color:#0f2740;font-weight:800}
+  .del{color:#c53030;cursor:pointer;font-weight:700;width:26px;user-select:none}
+  .del:hover{background:#fed7d7}
+  tfoot td{padding:11px 6px;border:1px solid #1e3a5f;font-weight:800;background:#dbe4f0;font-size:.95rem}
+  tfoot td.name{background:#dbe4f0}
+  .note{padding:10px 26px 18px;font-size:.83rem;color:#4a5568;font-style:italic}
+  .modal{position:fixed;inset:0;background:rgba(15,39,64,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal.on{display:flex}
+  .box{background:#fff;border-radius:10px;max-width:560px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .box h3{color:#1e3a5f;margin-bottom:6px}
+  .box p{font-size:.83rem;color:#4a5568;margin-bottom:10px}
+  .box textarea{width:100%;height:210px;border:1px solid #cbd5e0;border-radius:6px;padding:10px;font-family:inherit;font-size:.9rem;resize:vertical}
+  .box .row{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+  .box button{padding:8px 15px;border-radius:6px;border:1px solid #cbd5e0;background:#fff;cursor:pointer;font-weight:600;color:#1e3a5f}
+  .box button.pri{background:#2c5282;color:#fff;border-color:#2c5282}
+  @media print{body{background:#fff;padding:0}.topbar,.toolbar,.note,.del,thead th.delh{display:none!important}.app{box-shadow:none}.name-in,.kg{border:none;background:transparent}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="tab" data-t="bokul">BOKUL GPSS</div>
+    <div class="tab" data-t="rohmoria">ROHMORIA GPSS</div>
+    <div class="tab" data-t="dwccs">DWCCS GPSS</div>
+    <div class="global">
+      <label>Month <input type="month" id="month"></label>
+      <label>Bag kg <input type="number" id="bag" min="1" value="30" style="width:60px"></label>
+      <label><input type="checkbox" id="salt"> Salt</label>
+    </div>
+  </div>
+
+  <div class="titlebar">
+    <h1 id="gtitle">ROHMORIA GPSS</h1>
+    <p id="gsub"></p>
+  </div>
+
+  <div class="toolbar">
+    <button onclick="addRow()">＋ Add Row</button>
+    <button onclick="delLast()">－ Remove Last</button>
+    <button onclick="openPaste()">📋 Paste Names</button>
+    <span class="sep"></span>
+    <select id="fillItem"></select>
+    <input type="number" id="fillVal" placeholder="Kg" min="0">
+    <button onclick="bulkFill()">Set All</button>
+    <button onclick="clearQty()">Clear Qty</button>
+    <span class="sep"></span>
+    <button class="ok" onclick="exportPNG('one')">🖼 Save Image (This GPSS)</button>
+    <button class="ok" onclick="exportPNG('all')">🖼 Save All 3 in One Image</button>
+    <button onclick="exportCSV()">⬇ CSV</button>
+    <button onclick="window.print()">🖨 Print/PDF</button>
+    <button onclick="resetTab()">↺ Reset</button>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+      <tfoot><tr id="tfoot"></tr></tfoot>
+    </table>
+  </div>
+  <div class="note">Bags = full <span id="bnote">30</span> kg bags &nbsp;•&nbsp; Loose = remaining kg &nbsp;•&nbsp; Data auto‑saves in this browser.</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>Paste FPS / Dealer Names</h3>
+    <p>One name per line (as in your register). Numbers at line start are ignored.<br>e.g. <b>Jadab Dutta</b> or <b>1. Jadab Dutta</b></p>
+    <textarea id="pasteArea" placeholder="Jadab Dutta&#10;Sushil Saikia&#10;Durlov Gogoi"></textarea>
+    <div class="row">
+      <button onclick="closePaste()">Cancel</button>
+      <button onclick="applyPaste(true)">Replace</button>
+      <button class="pri" onclick="applyPaste(false)">Append</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const BOKUL = [
+"Swargajyoti Patra","Deba Kt. Neog","Biswajit Mech","Joy Prakash Sah","Gubin Mech",
+"Guna Dhar Gogoi","Dipak Gurung","Janaklal Patuwari","Smti. Achala Kumari Keshri","Karuna Bhaju",
+"Noor Hussain","Tanbi Ahmed","Numal Gogoi","Tahir Uddin Ahmed","Hira Hazarika",
+"Tijen Chetia","Paban Munda","Jayanta Hazarika","Nabihussain","Salim Ullah Shaikh",
+"Abdul Kadir (Rabia Begum)","Lena Chetia","Bhadra Kt. Gohain (Amrit Gohain)","Mahamad Ali (Sakhina Begum)","Dinesh Das",
+"Manjumani Phukan","Jitu Kumar Das","Ajanta Hazarika","Monuj Gogoi","Bhikham Ch Jain"
+];
+const ROH = [
+"Jadab Dutta","Sushil Saikia","Durlov Gogoi","Lambheswar Chatradhara (Bittaranjan Chatradhara)","Juran Das",
+"Ranjan Dutta","Apurba Kr. Das","Aneswar Das","Mira Kurmi","Amio Gohain",
+"Prabin Saikia","Kanaklata Saikia","Gohen Gogoi","Punaram Kouch","Numal Dangoria",
+"Prabitra Gohain","Kameswar Chetia","Binu Boruah","Dipen Gogoi","Rezina Murah",
+"M/S Paramananda Enterprise","Sobha Keshari","Subal Koiri","Utpal Gogoi","Ghanakanta Dutta",
+"Atmaram Agarwala","Juwala Prasad Dhamuka","Rezina Begum","Deepjyoti Das","Sumadhar Dutta (Rabin Dutta)"
+];
+const DWCCS = [
+"Samir Kr Dey","Utpal Sengupta","M/S Ree Enterprise (Khagen Sonowal)","Noor Rahim","Moloy Kanti Chakraborty (M/S M. K. Enterprise)",
+"Sri Mukunda Das","Krishna Dey","M/S Laxmi Enterprise","Railway Consumer Co Op Society Dbr","Krishna & Bishnu Debnath",
+"Prakash Sharma"
+];
+
+const blank = n => Array.from({length:n},()=>({name:"",Dal:"",Sugar:"",Salt:""}));
+const fromList = list => list.map(n=>({name:n,Dal:"",Sugar:"",Salt:""}));
+
+const defaults = () => ({
+  bokul:{title:"BOKUL GPSS", rows:fromList(BOKUL)},
+  rohmoria:{title:"ROHMORIA GPSS", rows:fromList(ROH)},
+  dwccs:{title:"DWCCS GPSS", rows:fromList(DWCCS)}
+});
+
+let S = load() || {active:"rohmoria", meta:{month:"2026-12",bag:30,salt:false}, tabs:defaults()};
+function load(){ try{return JSON.parse(localStorage.getItem("gpss-tracker-v2"))}catch(e){return null} }
+function save(){ localStorage.setItem("gpss-tracker-v2", JSON.stringify(S)); }
+
+/* ---------- HELPERS ---------- */
+const $ = id => document.getElementById(id);
+const items = () => S.meta.salt ? ["Dal","Sugar","Salt"] : ["Dal","Sugar"];
+const tab = () => S.tabs[S.active];
+const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+const calc = kg => ({b: Math.floor(kg / S.meta.bag), l: kg % S.meta.bag});
+const fmt = n => n.toLocaleString("en-IN");
+function monthName(){ const d = new Date(S.meta.month + "-01"); return isNaN(d) ? "" : d.toLocaleString("en",{month:"long",year:"numeric"}); }
+function subtitle(t){ return `${items().join(" & ")} Allotment • ${monthName()} • ${t.rows.filter(r=>r.name.trim()).length} FPS • ${S.meta.bag} kg per bag`; }
+
+/* ---------- RENDER ---------- */
+function renderTabs(){ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.t===S.active)); }
+function renderHead(){
+  let h = `<th>SL</th><th>FPS Name</th>`;
+  items().forEach(it => h += `<th class="${it.toLowerCase()}">${it} Kg</th><th class="${it.toLowerCase()}">${it} Bags</th><th class="${it.toLowerCase()}">${it} Loose</th>`);
+  h += `<th class="delh"></th>`;
+  $("thead").innerHTML = h;
+  $("fillItem").innerHTML = items().map(i=>`<option>${i}</option>`).join("");
+  let f = `<td colspan="2" class="name">TOTAL</td>`;
+  items().forEach(it => f += `<td id="t_${it}_kg">0</td><td id="t_${it}_b">0</td><td id="t_${it}_l">0</td>`);
+  f += `<td></td>`;
+  $("tfoot").innerHTML = f;
+}
+function renderBody(){
+  $("tbody").innerHTML = tab().rows.map((r,i)=>{
+    let c = `<td class="sl">${i+1}</td><td class="name"><input class="name-in" data-k="name" value="${esc(r.name)}" placeholder="Type name…"></td>`;
+    items().forEach(it=>{
+      c += `<td><input class="kg" type="number" min="0" data-k="${it}" value="${r[it]===0?"":r[it]}"></td>
+            <td class="auto bags" data-c="${it}_b">0</td><td class="auto" data-c="${it}_l">0</td>`;
+    });
+    c += `<td class="del" title="Delete row">✕</td>`;
+    return `<tr data-i="${i}">${c}</tr>`;
+  }).join("");
+  recalc();
+}
+const esc = s => String(s).replace(/"/g,"&quot;");
+
+function recalc(){
+  const T = {}; items().forEach(it=>T[it]={kg:0,b:0,l:0});
+  document.querySelectorAll("#tbody tr").forEach(tr=>{
+    const i = +tr.dataset.i, r = tab().rows[i];
+    items().forEach(it=>{
+      const kg = num(r[it]); const {b,l} = calc(kg);
+      tr.querySelector(`[data-c="${it}_b"]`).textContent = b;
+      tr.querySelector(`[data-c="${it}_l"]`).textContent = l;
+      T[it].kg += kg; T[it].b += b; T[it].l += l;
+    });
+  });
+  items().forEach(it=>{
+    $(`t_${it}_kg`).textContent = fmt(T[it].kg);
+    $(`t_${it}_b`).textContent = fmt(T[it].b);
+    $(`t_${it}_l`).textContent = fmt(T[it].l);
+  });
+  $("gtitle").textContent = tab().title;
+  $("gsub").textContent = subtitle(tab());
+  $("bnote").textContent = S.meta.bag;
+}
+function renderAll(){ renderTabs(); renderHead(); renderBody(); save(); }
+
+/* ---------- EVENTS ---------- */
+$("tbody").addEventListener("input", e=>{
+  const tr = e.target.closest("tr"); if(!tr) return;
+  const r = tab().rows[+tr.dataset.i];
+  const k = e.target.dataset.k; if(!k) return;
+  r[k] = k==="name" ? e.target.value : (e.target.value==="" ? "" : num(e.target.value));
+  recalc(); save();
+});
+$("tbody").addEventListener("click", e=>{
+  if(e.target.classList.contains("del")){
+    tab().rows.splice(+e.target.closest("tr").dataset.i,1); renderBody(); save();
+  }
+});
+document.querySelectorAll(".tab").forEach(b=> b.onclick = ()=>{ S.active=b.dataset.t; renderAll(); });
+$("month").onchange = e=>{ S.meta.month = e.target.value; recalc(); save(); };
+$("bag").oninput = e=>{ S.meta.bag = Math.max(1, num(e.target.value)||30); recalc(); save(); };
+$("salt").onchange = e=>{ S.meta.salt = e.target.checked; renderAll(); };
+
+function addRow(){ tab().rows.push({name:"",Dal:"",Sugar:"",Salt:""}); renderBody(); save(); }
+function delLast(){ if(tab().rows.length) tab().rows.pop(); renderBody(); save(); }
+function bulkFill(){
+  const it = $("fillItem").value, v = num($("fillVal").value);
+  tab().rows.forEach(r=>{ if(r.name.trim()) r[it] = v; });
+  renderBody(); save();
+}
+function clearQty(){ tab().rows.forEach(r=>items().forEach(it=>r[it]="")); renderBody(); save(); }
+function resetTab(){ if(confirm("Clear all rows and reset names for "+tab().title+"?")){ S.tabs[S.active] = defaults()[S.active]; renderAll(); } }
+
+/* paste names */
+function openPaste(){ $("modal").classList.add("on"); $("pasteArea").focus(); }
+function closePaste(){ $("modal").classList.remove("on"); }
+function applyPaste(replace){
+  const names = $("pasteArea").value.split("\n").map(s=>s.replace(/^\s*\d+[\.\)]\s*/,"").trim()).filter(Boolean);
+  if(!names.length) return closePaste();
+  if(replace) tab().rows = names.map(n=>({name:n,Dal:"",Sugar:"",Salt:""}));
+  else names.forEach(n=>tab().rows.push({name:n,Dal:"",Sugar:"",Salt:""}));
+  $("pasteArea").value=""; closePaste(); renderBody(); save();
+}
+$("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closePaste(); });
+
+/* ---------- CSV ---------- */
+function exportCSV(){
+  const it = items();
+  let csv = "SL,FPS Name," + it.flatMap(x=>[`${x} Kg`,`${x} Bags`,`${x} Loose`]).join(",") + "\n";
+  tab().rows.forEach((r,i)=>{
+    let row = [i+1, `"${r.name}"`];
+    it.forEach(x=>{ const {b,l}=calc(num(r[x])); row.push(num(r[x]),b,l); });
+    csv += row.join(",") + "\n";
+  });
+  dl(new Blob([csv],{type:"text/csv"}), `${tab().title}_${S.meta.month}.csv`);
+}
+function dl(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
+
+/* ---------- IMAGE (PNG) ---------- */
+function exportPNG(scope){
+  const list = scope==="all" ? ["bokul","rohmoria","dwccs"] : [S.active];
+  const secs = list.map(k=>{
+    const t = S.tabs[k];
+    const rows = t.rows.map((r,i)=>({r,i})).filter(o=>o.r.name.trim() || items().some(x=>num(o.r[x])>0));
+    return {title:t.title, sub:subtitle(t), rows, items:items()};
+  }).filter(s=>s.rows.length);
+  if(!secs.length) return alert("No data entered yet in this GPSS.");
+
+  const W=1080, PAD=26, GAP=26, RH=34, HH=44, TH=92, NH=34;
+  const H = PAD*2 + secs.reduce((a,s)=>a + TH + HH + s.rows.length*RH + RH + NH + GAP, -GAP);
+  const cv = document.createElement("canvas"); cv.width=W*2; cv.height=H*2;
+  const c = cv.getContext("2d"); c.scale(2,2);
+  c.fillStyle="#e9eef5"; c.fillRect(0,0,W,H);
+
+  let y = PAD;
+  secs.forEach(s=>{
+    const inner = W-PAD*2, SL=54, NM=310, rest=(inner-SL-NM)/(s.items.length*3);
+    const x0=PAD, x1=x0+SL, x2=x1+NM;
+    // title band
+    c.fillStyle="#1e3a5f"; roundRect(c,x0,y,inner,TH,10); c.fill();
+    c.fillStyle="#fff"; c.font="bold 30px Segoe UI, Arial"; c.textAlign="left";
+    c.fillText(s.title, x0+20, y+40);
+    c.fillStyle="#cfe0f5"; c.font="15px Segoe UI, Arial";
+    c.fillText(s.sub, x0+20, y+68);
+    y += TH;
+    // header
+    const cols = [["SL",x0,SL,"#1e3a5f"],["FPS Name",x1,NM,"#1e3a5f"]];
+    let x = x2;
+    s.items.forEach((it,idx)=>{
+      const col = ["#fde8d0","#d4edda","#e2e3f7"][idx] || "#e2e3f7";
+      cols.push([`${it} Kg`,x,rest,col],[`${it} Bags`,x+rest,rest,col],[`${it} Loose`,x+rest*2,rest,col]);
+      x += rest*3;
+    });
+    c.fillStyle="#1e3a5f"; c.fillRect(x0,y,inner,HH);
+    cols.forEach(([t,cx,cw,col])=>{
+      c.fillStyle=col; c.fillRect(cx,y,cw,HH);
+      c.strokeStyle="#b9c6d8"; c.lineWidth=1; c.strokeRect(cx+.5,y+.5,cw-1,HH-1);
+      c.fillStyle = col==="#1e3a5f" ? "#fff" : "#334155";
+      c.font="bold 14px Segoe UI, Arial"; c.textAlign="center";
+      const lines = wrap(c,t,cw-8);
+      lines.forEach((ln,i)=> c.fillText(ln, cx+cw/2, y + HH/2 + 5 + (i-(lines.length-1)/2)*16));
+    });
+    y += HH;
+    // rows
+    const T = {}; s.items.forEach(it=>T[it]={kg:0,b:0,l:0});
+    s.rows.forEach((o,ri)=>{
+      const bg = ri%2 ? "#f7fafc" : "#ffffff";
+      c.fillStyle=bg; c.fillRect(x0,y,inner,RH);
+      c.strokeStyle="#e2e8f0"; c.strokeRect(x0+.5,y+.5,inner-1,RH-1);
+      c.textAlign="center"; c.fillStyle="#1e3a5f"; c.font="bold 14px Segoe UI, Arial";
+      c.fillText(o.i+1, x0+SL/2, y+RH/2+5);
+      c.textAlign="left"; c.fillStyle="#2d3748"; c.font="14px Segoe UI, Arial";
+      c.fillText(fit(c,o.r.name||"—",NM-14), x1+9, y+RH/2+5);
+      let cx = x2;
+      s.items.forEach(it=>{
+        const kg=num(o.r[it]), {b,l}=calc(kg);
+        T[it].kg+=kg; T[it].b+=b; T[it].l+=l;
+        const vals=[kg,b,l];
+        vals.forEach((v,i)=>{
+          if(i===1){ c.fillStyle="#eef4fb"; c.fillRect(cx,y,cw2(rest),RH); }
+          c.fillStyle = i===1 ? "#0f2740" : "#2d3748";
+          c.font = (i===1?"bold 15px ":"14px ")+"Segoe UI, Arial";
+          c.textAlign="center"; c.fillText(v, cx+rest/2, y+RH/2+5);
+          cx += rest;
+        });
+      });
+      c.strokeStyle="#e2e8f0"; c.beginPath(); c.moveTo(x0,y+RH+.5); c.lineTo(x0+inner,y+RH+.5); c.stroke();
+      y += RH;
+    });
+    // totals
+    c.fillStyle="#dbe4f0"; c.fillRect(x0,y,inner,RH);
+    c.strokeStyle="#1e3a5f"; c.strokeRect(x0+.5,y+.5,inner-1,RH-1);
+    c.fillStyle="#1e3a5f"; c.font="bold 15px Segoe UI, Arial"; c.textAlign="left";
+    c.fillText("TOTAL", x1+9, y+RH/2+5);
+    let tx = x2;
+    s.items.forEach(it=>{
+      [fmt(T[it].kg),fmt(T[it].b),fmt(T[it].l)].forEach(v=>{
+        c.textAlign="center"; c.fillText(v, tx+rest/2, y+RH/2+5); tx+=rest;
+      });
+    });
+    y += RH;
+    // note
+    c.fillStyle="#4a5568"; c.font="italic 13px Segoe UI, Arial"; c.textAlign="left";
+    c.fillText(`Bags = full ${S.meta.bag} kg bags. Loose = remaining kg.  •  Generated ${new Date().toLocaleDateString("en-GB")}`, x0+4, y+22);
+    y += NH + GAP;
+  });
+  dl(dataURLtoBlob(cv.toDataURL("image/png")), list.map(k=>S.tabs[k].title).join("_") + ".png");
+}
+const cw2 = w => w;
+function wrap(c,t,mw){ const w=t.split(" "); const L=[]; let cur="";
+  for(const x of w){ const tst=cur?cur+" "+x:x; if(c.measureText(tst).width>mw&&cur){L.push(cur);cur=x;} else cur=tst; }
+  if(cur)L.push(cur); return L.slice(0,2); }
+function fit(c,t,mw){ if(c.measureText(t).width<=mw) return t; while(t.length>1 && c.measureText(t+"…").width>mw) t=t.slice(0,-1); return t+"…"; }
+function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function dataURLtoBlob(u){ const b=atob(u.split(",")[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i); return new Blob([a],{type:"image/png"}); }
+
+/* ---------- INIT ---------- */
+$("month").value = S.meta.month; $("bag").value = S.meta.bag; $("salt").checked = S.meta.salt;
+renderAll();
+</script>
+</body>
+</html>
